@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Sign Up</h1>
+    <p>Get Sign up with <a href="/auth/google">google</a></p>
+    <form onsubmit="varifyCaptcha(event)">
+        <label for="email">email :</label><br>
+        <input type="email" name="emails" id="email" /><br><br>
+
+        <label for="passwd">password :</label> <br>
+        <input type="password" name="passwd" id="passwd" /><br><br>
+
+        <spna id="captchas"><%- data1.data %> </spna>
+        <button type="button" onclick="changeNewCaptcha()"
+            style="height: 20px;margin-top: 25px;margin-left: 15px;">&#8635;</button>
+        <br>
+        <label for="cpatcha"> Captcha </label>
+        <br>
+        <input type="text" name="captchas" id="cpatcha" />
+        <sub id="captchaError" style="display: none ;color: red;"> captcha is not match</sub>
+        <br><br>
+        <input type="submit">
+
+    </form>
+    <P id="error" style="display: none; color: red"> user is already exists</P>
+    <p>If you are new Please first <a href="/logIn">Log-In </a></p>
+
+
+    <script>
+        let captchaString = `<%= data1.text %>`;
+
+        // This is captcha generation code
+        async function changeNewCaptcha() {
+            const data1 = await fetch(`/getCaptcha`);
+            const data = await data1.json();
+            console.log(data);
+            const captcha = document.getElementById('captchas');
+
+            captcha.innerHTML = `${data.data}`;
+            captchaString = `${data.text}`;
+        }
+
+        // This is captcha verificaiton code
+        async function varifyCaptcha(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+
+            if (email) {
+                const data = {
+                    email: email
+                }
+
+                const result = await fetch('api/isNew', {
+                    method: "POST",
+                    headers: {
+                        "content-type": "application/json",
+                    },
+                    body: JSON.stringify(data),
+                });
+                const isExists = await result.json();
+                console.log(isExists);
+                if (isExists && isExists.message !== 'success') {
+                    const ele = document.getElementById('error');
+                    ele.style.display = "flex";
+                    setTimeout(() => {
+                        ele.style.display = "none";
+                    }, 2000)
+                    return false;
+                }
+            }
+
+            const captcha = document.getElementById("cpatcha").value;
+            console.log(captcha);
+            if (captchaString !== captcha) {
+                const error = document.getElementById('captchaError');
+                error.style.display = "flex";
+                setTimeout(() => {
+                    error.style.display = "none";
+                }, 2000);
+                return changeNewCaptcha();
+            }
+            return verification();
+        }
+
+        // this is verificaiton of form Method call just after verify Captcha
+        async function verification() {
+            const email = document.getElementById('email').value;
+            const passwd = document.getElementById('passwd').value;
+
+            const data = {
+                email: email,
+                passwd: passwd
+            }
+
+            const result = await fetch("/signUp",
+                {
+                    method: "POST",
+                    headers: {
+                        "content-type": "application/json"
+                    },
+                    body: JSON.stringify(data),
+                }
+            );
+            const isUser = await result.json();
+            if (isUser) {
+                document.location.href = `http://localhost:4000/logIn`;
+                return true;
+            }
+            else {
+                const ele = document.createElement('p');
+                ele.innerText = `Something went wrong`;
+                ele.style.color = "red";
+                document.body.appendChild(ele);
+                return false
+            }
+        }
+    </script>
+</body>
+
+</html>

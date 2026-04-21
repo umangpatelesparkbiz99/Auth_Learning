@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Login Page</h1>
+    <form onsubmit="varifyCaptcha(event)" method="post" action="/signIn/user">
+        <label for="email">email :</label><br>
+        <input type="email" name="emails" id="email" /><br><br>
+
+        <label for="passwd">password :</label> <br>
+        <input type="password" name="passwd" id="passwd" /><br><br>
+
+        <spna id="captchas"><%- data1.data %> </spna>
+        <button type="button" onclick="changeNewCaptcha()"
+            style="height: 20px;margin-top: 25px;margin-left: 15px;">&#8635;</button>
+        <br>
+        <label for="cpatcha"> Captcha </label>
+        <br>
+        <input type="text" name="captchas" id="cpatcha" />
+        <sub id="captchaError" style="display: none ;color: red;"> captcha is not match</sub>
+        <br><br>
+
+        <input type="checkbox" name="remember" id="rememberMe">
+        <label for="rememberMe"> Remember Me</label> <br>
+
+        <input type="submit">
+    </form>
+    <P id="error" style="display: none; color: red"> user is not exists</P>
+
+
+
+    <span>
+        <p>If you are new Please first <a href="/">Sign Up </a></p>
+    </span>
+    <span>
+        <p>Forget <a href="/forget/password">password </a></p>
+    </span>
+
+
+    <script>
+        let captchaString = `<%= data1.text %>`;
+
+        async function changeNewCaptcha() {
+            const data1 = await fetch(`/getCaptcha`);
+            const data = await data1.json();
+
+            const captcha = document.getElementById('captchas');
+
+            captcha.innerHTML = `${data.data}`;
+            captchaString = `${data.text}`;
+        }
+
+        async function varifyCaptcha(e) {
+            // e.preventDefault();
+            const captcha = document.getElementById("cpatcha").value;
+
+            const passwd = document.getElementById('passwd').value;
+            const email = document.getElementById('email').value;
+
+            if (email) {
+                const data = {
+                    email: email
+                }
+
+                const result = await fetch('api/isUser', {
+                    method: "POST",
+                    headers: {
+                        "content-type": "application/json",
+                    },
+                    body: JSON.stringify(data),
+                });
+                const isExists = await result.json();
+
+                if (isExists && isExists.messge !== 'Good to go') {
+                    const ele = document.getElementById('error');
+                    ele.style.display = "flex";
+                    return false;
+                }
+            }
+
+            // if (captchaString !== captcha) {
+            //     const error = document.getElementById('captchaError');
+            //     error.style.display = "flex";
+            //     setTimeout(() => {
+            //         error.style.display = "none";
+            //     }, 2000);
+            //     return changeNewCaptcha();
+            // }
+            return true;
+        }
+        // async function getVerification() {
+
+        //     const data = {
+        //         email: email,
+        //         passwd: passwd
+        //     }
+
+        //     const result = await fetch(`/signIn/user`,
+        //         {
+        //             method: `POST`,
+        //             headers: {
+        //                 "content-type": "application/json"
+        //             },
+        //             body: JSON.stringify(data)
+        //         }
+        //     );
+        //     if(result.status === 401){
+        //          const ele = document.getElementById('error');
+        //          ele.innerText = "email or password may wrong"
+        //         ele.style.display = "flex";
+        //         return false;
+        //     }
+        //     const rememberMe = document.getElementById("rememberMe").checked; // True ,False
+
+
+        //     document.location.href = `http://localhost:4000/user/dashboard`;
+        //     return true;
+
+        // }
+
+
+    </script>
+</body>
+
+</html>

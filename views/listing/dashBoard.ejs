@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <h1>this is DashBoard</h1>
+  <table>
+    <% if (role==="admin" ) { %>
+    <th>id</th>
+    <th>user</th>
+    <th>role</th>
+    <th>lastLogin</th>
+    <th>action</th>
+    <% }else{ %>
+    <th>id</th>
+    <th>user</th>
+    <% } %>
+
+    <% for( let index=0; index < result.length; index++ ) { %>
+    <tr>
+      <td>
+        <%= index +1 %>
+      </td>
+      <td>
+        <%= result[index].email %>
+      </td>
+      <% if (role=="admin" ) { %>
+
+      <td>
+        <%= result[index].role %>
+      </td>
+      <td>
+        <%= result[index].last_login.toLocaleString('en-IN', { day: 'numeric' ,month: 'long', year: 'numeric' , hour: '2-digit' , minute: '2-digit' ,hour12:true}) %>
+
+      </td>
+      <td>
+        <button type="button" onclick="changePass('<%=result[index].id %>')"> change Password </button>
+      </td>
+      <% } %>
+    </tr>
+    <% } %>
+  </table>
+  <p id="error" style="display: none;color: red;"></p>
+
+  <script>
+    async function changePass(id) {
+      const newPass = prompt("enter new Password");
+      const result = await fetch("/admin/change/password", {
+        method: "PATCH",
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          id: id,
+          password: newPass,
+        })
+      });
+      const output = await result.json();
+
+      if (output && output.message !== "password is change") {
+        const ele = document.getElementById('error');
+        ele.innerText = `something went wrong`;
+        ele.style.display = 'flex';
+        setInterval(() => {
+          ele.style.display = `none`;
+        });
+      }
+    }
+  </script>
+</body>
+
+</html>
