@@ -57,7 +57,6 @@
         }
 
         async function varifyCaptcha(e) {
-            // e.preventDefault();
             const captcha = document.getElementById("cpatcha").value;
 
             const passwd = document.getElementById('passwd').value;
@@ -84,14 +83,14 @@
                 }
             }
 
-            // if (captchaString !== captcha) {
-            //     const error = document.getElementById('captchaError');
-            //     error.style.display = "flex";
-            //     setTimeout(() => {
-            //         error.style.display = "none";
-            //     }, 2000);
-            //     return changeNewCaptcha();
-            // }
+            if (captchaString !== captcha) {
+                const error = document.getElementById('captchaError');
+                error.style.display = "flex";
+                setTimeout(() => {
+                    error.style.display = "none";
+                }, 2000);
+                return changeNewCaptcha();
+            }
             return true;
         }
         // async function getVerification() {

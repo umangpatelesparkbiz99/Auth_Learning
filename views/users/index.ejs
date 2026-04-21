@@ -9,7 +9,7 @@
 
 <body>
     <h1>Sign Up</h1>
-    <p>Get Sign up with <a href="/auth/google">google</a></p>
+    <p>Get Sign up with <a href="/auth/googlem">google</a></p>
     <form onsubmit="varifyCaptcha(event)">
         <label for="email">email :</label><br>
         <input type="email" name="emails" id="email" /><br><br>
@@ -49,7 +49,6 @@
 
         // This is captcha verificaiton code
         async function varifyCaptcha(e) {
-            e.preventDefault();
             const email = document.getElementById('email').value;
 
             if (email) {
