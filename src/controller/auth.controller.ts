@@ -15,9 +15,30 @@ const signUpPage = (req: Request, res: Response) => {
   res.render("users/index", { data1 });
 };
 
-const signIn = (req: Request, res: Response) => {
+const signInPost = async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+  
+  try {
+    const [reasult]: any = await pool.query(
+      `select * from users where email = ?`,
+      [email],
+    );
+    const isMatch = await serviceComparePassword(password, reasult[0].passwd);
+    if (isMatch) {
+      const payLoad = { id: reasult[0].id, email: email };
+      const token = generateToken(payLoad);
+      res.json({
+        success: true,
+        token: `Bearer ${token}`,
+      });
+    } else {
+      res.status(400).json({ error: "Password incorrect" });
+    }
+  } catch (error) {console.log(error);}
+};
+const signInGet = async (req: Request, res: Response) => {
   const data1 = generateNewCaptcha();
-  res.render("users/login.ejs", { data1 });
+    res.render("users/login.ejs", { data1 });
 };
 
 const getSignUp = async (req: Request, res: Response, next: NextFunction) => {
@@ -42,6 +63,8 @@ const getSignIn = async (req: Request, res: Response) => {
   try {
     const email = req.body.emails;
     const passwd = req.body.passwd;
+    const remember = req.body.remember || "off";
+    console.log(remember);
     const [result]: any = await connection.query(
       `select role from users where email = ?`,
       [email],
@@ -52,7 +75,11 @@ const getSignIn = async (req: Request, res: Response) => {
       passwd: passwd,
       role: role,
     });
-  
+    let maxAge = 1000 * 60 * 60 * 24; // 1 day
+    if (remember === "on") {
+      maxAge = 1000 * 60 * 60 * 24 * 7; // 7 days
+    }
+
     const idea = `update users set last_login = NOW() where email = "${email}"`;
     await connection.query(idea);
 
@@ -60,12 +87,18 @@ const getSignIn = async (req: Request, res: Response) => {
       const q = `select * from users `;
       const [result] = await connection.query(q);
 
-     return res.cookie("token", token).status(200).render("listing/dashBoard.ejs",{result,role});
+      return res
+        .cookie("token", token, { maxAge })
+        .status(200)
+        .render("listing/dashBoard.ejs", { result, role });
     }
     const query = `select email from users`;
     const [ans] = await connection.query(query);
-    return res.cookie("token", token).status(200).render("listing/dashBoard.ejs", { result:ans ,role});
-  } catch (error) { 
+    return res
+      .cookie("token", token, { maxAge })
+      .status(200)
+      .render("listing/dashBoard.ejs", { result: ans, role });
+  } catch (error) {
     console.log(error);
     res.redirect("/logIn");
   }
@@ -82,7 +115,11 @@ const forgotPasswordPage = (req: Request, res: Response) => {
 const resetPassword = (req: Request, res: Response) => {
   const email = req.query;
   const token = generateToken(email);
-  res.cookie("token2", token).redirect("/forget/password/reset/page");
+  res
+    .cookie("token2", token, {
+      maxAge: 1000 * 60 * 5, // 15 minutes
+    })
+    .redirect("/forget/password/reset/page");
 };
 
 const resetPasswordPage = (req: Request, res: Response) => {
@@ -131,6 +168,7 @@ const getPrvPassword = async (req: Request, res: Response) => {
       passwd,
       result[0].passwd,
     );
+
     if (isMatch) {
       return res
         .status(200)
@@ -146,7 +184,8 @@ const getPrvPassword = async (req: Request, res: Response) => {
 export {
   signUpPage,
   getSignUp,
-  signIn,
+  signInGet,
+  signInPost,
   getSignIn,
   getDashboard,
   forgotPasswordPage,
