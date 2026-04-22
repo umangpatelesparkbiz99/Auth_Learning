@@ -1,26 +1,23 @@
 import { passport } from "../middleware/googleUserAuth.ts";
-import { Router,type Request,type Response } from "express";
+import { Router, type Request, type Response } from "express";
 
 const oAuthRouter = Router();
 
 oAuthRouter.get(
-  "/auth/google",
+  "/google",
   passport.authenticate("google", { scope: ["email"] }),
 );
 oAuthRouter.get(
-  "/auth/google/callback",
+  "/google/callback",
   passport.authenticate("google", { failureRedirect: "/" }),
   (req: Request, res: Response) => {
-    res.redirect("/user/dashboard");
+    res.render("listing/googleBoard.ejs");
   },
 );
-oAuthRouter.get("auth/google/logout", (req: Request, res: Response) => {
+oAuthRouter.get("/google/logout", (req: Request, res: Response) => {
   req.logout(() => {
     res.redirect("/");
   });
 });
 
-
-export{
-    oAuthRouter
-}
+export { oAuthRouter };

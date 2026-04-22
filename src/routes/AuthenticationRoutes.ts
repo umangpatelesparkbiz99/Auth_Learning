@@ -8,24 +8,26 @@ import {
   getSignUp,
   resetPassword,
   resetPasswordPage,
-  signIn,
+  signInGet,
+  signInPost,
   signUpPage,
 } from "../controller/auth.controller.ts";
 import { passport } from "../middleware/localUserAuth.ts";
 const authRouter: authenticationRoute = Router();
 
 authRouter.get("/", signUpPage);
-authRouter.get("/logIn", signIn);
+authRouter.post("/logIn", signInPost);
+authRouter.get("/logIn", signInGet);
 authRouter.get(
   "/user/dashboard",
-  passport.authenticate("local", {
-    session: false,
-  }),
   getDashboard,
 );
 
 authRouter.post("/signUp", getSignUp);
-authRouter.post("/signIn/user", getSignIn);
+authRouter.post(
+  "/signIn/user",
+  getSignIn,
+);
 
 authRouter.get("/forget/password", forgotPasswordPage);
 authRouter.get("/forget/password/reset", resetPassword);

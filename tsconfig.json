@@ -40,8 +40,10 @@
     "noUncheckedSideEffectImports": true,
     "emitDeclarationOnly":true,
     "allowImportingTsExtensions": true,
-    // "allowArbitraryExtensions": true,
+    "allowArbitraryExtensions": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
   }
 }
