@@ -57,6 +57,7 @@
         }
 
         async function varifyCaptcha(e) {
+            // e.preventDefault();
             const captcha = document.getElementById("cpatcha").value;
 
             const passwd = document.getElementById('passwd').value;
@@ -73,21 +74,21 @@
                 }, 2000)
                 return false;
             }
-            // if (!passwordRegex.test(password)) {
-            //     const ele = document.getElementById('error');
-            //     ele.innerText = "Password must be at least 8 characters long and contain at least one letter and one number";
-            //     ele.style.display = "flex";
-            //     setTimeout(() => {
-            //         ele.style.display = "none";
-            //     }, 2000)
-            //     return false;
-            // }
+            if (!passwordRegex.test(passwd)) {
+                const ele = document.getElementById('error');
+                ele.innerText = "Password must be at least 8 characters long and contain at least one letter and one number";
+                ele.style.display = "flex";
+                setTimeout(() => {
+                    ele.style.display = "none";
+                }, 2000)
+                return false;
+            }
             if (email) {
                 const data = {
                     email: email
                 }
 
-                const result = await fetch('api/isUser', {
+                const result = await fetch('/api/isUser', {
                     method: "POST",
                     headers: {
                         "content-type": "application/json",

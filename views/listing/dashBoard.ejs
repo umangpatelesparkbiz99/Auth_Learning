@@ -11,45 +11,56 @@
   <h1>this is DashBoard</h1>
   <table>
     <% if (role==="admin" ) { %>
-    <th>id</th>
-    <th>user</th>
-    <th>role</th>
-    <th>lastLogin</th>
-    <th>action</th>
-    <% }else{ %>
-    <th>id</th>
-    <th>user</th>
-    <% } %>
+      <th>id</th>
+      <th>user</th>
+      <th>role</th>
+      <th>lastLogin</th>
+      <th>action</th>
+      <% }else{ %>
+        <th>id</th>
+        <th>user</th>
+        <% } %>
 
-    <% for( let index=0; index < result.length; index++ ) { %>
-    <tr>
-      <td>
-        <%= index +1 %>
-      </td>
-      <td>
-        <%= result[index].email %>
-      </td>
-      <% if (role == "admin" ) { %>
+          <% for( let index=0; index < result.length; index++ ) { %>
+            <tr>
+              <td>
+                <%= index +1 %>
+              </td>
+              <td>
+                <%= result[index].email %>
+              </td>
+              <% if (role=="admin" ) { %>
 
-      <td>
-        <%= result[index].role %>
-      </td>
-      <td>
-        <%= result[index].last_login.toLocaleString('en-IN', { day: 'numeric' ,month: 'long', year: 'numeric' , hour: '2-digit' , minute: '2-digit' ,hour12:true}) %>
+                <td>
+                  <%= result[index].role %>
+                </td>
+                <td>
+                  <%= result[index].last_login.toLocaleString('en-IN', { day: 'numeric' ,month: 'long' , year: 'numeric'
+                    , hour: '2-digit' , minute: '2-digit' ,hour12:true}) %>
 
-      </td>
-      <td>
-        <button type="button" onclick="changePass('<%=result[index].id %>')"> change Password </button>
-      </td>
-      <% } %>
-    </tr>
-    <% } %>
+                </td>
+                <td>
+                  <button type="button" onclick="changePass('<%=result[index].id %>')"> change Password </button>
+                </td>
+                <% } %>
+            </tr>
+            <% } %>
   </table>
   <p id="error" style="display: none;color: red;"></p>
 
   <script>
     async function changePass(id) {
       const newPass = prompt("enter new Password");
+      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/
+      if (!passwordRegex.test(newPass)) {
+        const ele = document.getElementById('error');
+        ele.innerText = "Password must be at least 8 characters long and contain at least one letter and one number";
+        ele.style.display = "flex";
+        setTimeout(() => {
+          ele.style.display = "none";
+        }, 2000)
+        return false;
+      }
       const result = await fetch("/admin/change/password", {
         method: "PATCH",
         headers: {
