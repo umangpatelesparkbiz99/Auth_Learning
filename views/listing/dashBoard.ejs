@@ -51,7 +51,7 @@
   <script>
     async function changePass(id) {
       const newPass = prompt("enter new Password");
-      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/
+      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
       if (!passwordRegex.test(newPass)) {
         const ele = document.getElementById('error');
         ele.innerText = "Password must be at least 8 characters long and contain at least one letter and one number";
@@ -77,9 +77,9 @@
         const ele = document.getElementById('error');
         ele.innerText = `something went wrong`;
         ele.style.display = 'flex';
-        setInterval(() => {
+        setTimeout(() => {
           ele.style.display = `none`;
-        });
+        }, 3000);
       }
     }
   </script>

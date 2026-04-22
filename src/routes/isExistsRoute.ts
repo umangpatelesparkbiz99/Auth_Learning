@@ -6,9 +6,9 @@ const isExists = async (req: Request, res: Response) => {
   const connection: PoolConnection = await pool.getConnection();
   try {
     const email: string = req.body.email as string;
-    const q = `select id from users where email = '${email}'`;
+    const q = `select id from users where email = ?`;
 
-    const [result]: any = await connection.execute<QueryResult>(q);
+    const [result]: any = await connection.execute<QueryResult>(q, [email]);
 
     if (result[0]?.id !== undefined) {
         return res.json({message:"user is exists"})
@@ -27,8 +27,8 @@ const isExistsRoute = Router();
 const isUser = async(req:Request,res:Response) =>{
     const connection : PoolConnection = await pool.getConnection();
     try {const email : string = req.body.email as string;
-    const q = `select id from users where email = "${email}"`;
-     const [result] :any = await connection.execute(q);
+    const q = `select id from users where email = ?`;
+     const [result] :any = await connection.execute(q, [email]);
 
      if(result[0]?.id){
         return res.status(200).json({messge:"Good to go"});

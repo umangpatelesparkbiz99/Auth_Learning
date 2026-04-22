@@ -9,17 +9,16 @@ import {
   resetPassword,
   resetPasswordPage,
   signInGet,
-  signInPost,
   signUpPage,
 } from "../controller/auth.controller.ts";
 import { passport } from "../middleware/localUserAuth.ts";
 const authRouter: authenticationRoute = Router();
 
 authRouter.get("/", signUpPage);
-authRouter.post("/logIn", signInPost);
 authRouter.get("/logIn", signInGet);
 authRouter.get(
   "/user/dashboard",
+  passport.authenticate("jwt", { session: false, failureRedirect: "/logIn" }),
   getDashboard,
 );
 

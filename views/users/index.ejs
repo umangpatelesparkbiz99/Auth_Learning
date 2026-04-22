@@ -4,32 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Sign Up</title>
 </head>
 
 <body>
     <h1>Sign Up</h1>
     <p>Get Sign up with <a href="/auth/google">google</a></p>
-    <form onsubmit="varifyCaptcha(event)">
+    <form onsubmit="verifyCaptcha(event)">
         <label for="email">email :</label><br>
-        <input type="text" name="emails" id="email" /><br><br>
+        <input type="email" name="emails" id="email" required /><br><br>
 
         <label for="passwd">password :</label> <br>
-        <input type="password" name="passwd" id="passwd" /><br><br>
+        <input type="password" name="passwd" id="passwd" required /><br><br>
 
-        <spna id="captchas"><%- data1.data %> </spna>
+        <span id="captchas"><%- data1.data %> </span>
         <button type="button" onclick="changeNewCaptcha()"
             style="height: 20px;margin-top: 25px;margin-left: 15px;">&#8635;</button>
         <br>
-        <label for="cpatcha"> Captcha </label>
+        <label for="captcha"> Captcha </label>
         <br>
-        <input type="text" name="captchas" id="cpatcha" />
-        <sub id="captchaError" style="display: none ;color: red;"> captcha is not match</sub>
+        <input type="text" name="captchas" id="captcha" required />
+        <sub id="captchaError" style="display: none ;color: red;"> captcha does not match</sub>
         <br><br>
-        <input type="submit">
+        <input type="submit" value="Sign Up">
 
     </form>
-    <P id="error" style="display: none; color: red"> user is already exists</P>
+    <p id="error" style="display: none; color: red"> user already exists</p>
     <p>If you are new Please first <a href="/logIn">Log-In </a></p>
 
 
@@ -38,112 +38,103 @@
 
         // This is captcha generation code
         async function changeNewCaptcha() {
-            const data1 = await fetch(`/getCaptcha`);
-            const data = await data1.json();
-            console.log(data);
-            const captcha = document.getElementById('captchas');
+            try {
+                const data1 = await fetch(`/getCaptcha`);
+                const data = await data1.json();
+                const captcha = document.getElementById('captchas');
 
-            captcha.innerHTML = `${data.data}`;
-            captchaString = `${data.text}`;
+                captcha.innerHTML = `${data.data}`;
+                captchaString = `${data.text}`;
+            } catch (err) {
+                console.error(err);
+            }
         }
 
         // This is captcha verificaiton code
-        async function varifyCaptcha(e) {
+        async function verifyCaptcha(e) {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('passwd').value;
-                const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-                const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/
-                
-                if(!regexEmail.test(email)){
-                    const ele = document.getElementById('error');
-                    ele.innerText = "Please enter a valid email";
-                    ele.style.display = "flex";
-                    setTimeout(() => {
-                        ele.style.display = "none";
-                    }, 2000)
-                    return false;
-                }
-                // if(!passwordRegex.test(password)){
-                //     const ele = document.getElementById('error');
-                //     ele.innerText = "Password must be at least 8 characters long and contain at least one letter and one number";
-                //     ele.style.display = "flex";
-                //     setTimeout(() => {
-                //         ele.style.display = "none";
-                //     }, 2000)
-                //     return false;
-                // }
+            const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
+            
+            if(!regexEmail.test(email)){
+                displayError("Please enter a valid email");
+                return false;
+            }
+            if(!passwordRegex.test(password)){
+                displayError("Password must be at least 8 characters long and contain at least one letter and one number");
+                return false;
+            }
 
-            if (email) {
-                const data = {
-                    email: email
-                }
-
-                const result = await fetch('api/isNew', {
+            try {
+                const data = { email: email };
+                const result = await fetch('/api/isNew', {
                     method: "POST",
-                    headers: {
-                        "content-type": "application/json",
-                    },
+                    headers: { "content-type": "application/json" },
                     body: JSON.stringify(data),
                 });
                 const isExists = await result.json();
-                console.log(isExists);
+                
                 if (isExists && isExists.message !== 'success') {
-                    const ele = document.getElementById('error');
-                    ele.style.display = "flex";
-                    setTimeout(() => {
-                        ele.style.display = "none";
-                    }, 2000)
+                    displayError("User already exists");
                     return false;
                 }
+            } catch (err) {
+                displayError("Network error occurred");
+                return false;
             }
 
-            const captcha = document.getElementById("cpatcha").value;
-            console.log(captcha);
+            const captcha = document.getElementById("captcha").value;
             if (captchaString !== captcha) {
                 const error = document.getElementById('captchaError');
                 error.style.display = "flex";
                 setTimeout(() => {
                     error.style.display = "none";
                 }, 2000);
-                return changeNewCaptcha();
+                await changeNewCaptcha();
+                return false;
             }
-            return verification();
+
+            return await verification();
         }
 
         // this is verificaiton of form Method call just after verify Captcha
         async function verification() {
-            const email = document.getElementById('email').value;
-            const passwd = document.getElementById('passwd').value;
+            try {
+                const email = document.getElementById('email').value;
+                const passwd = document.getElementById('passwd').value;
 
-            const data = {
-                email: email,
-                passwd: passwd
-            }
+                const data = { email: email, passwd: passwd };
 
-            const result = await fetch("/signUp",
-                {
+                const result = await fetch("/signUp", {
                     method: "POST",
-                    headers: {
-                        "content-type": "application/json"
-                    },
+                    headers: { "content-type": "application/json" },
                     body: JSON.stringify(data),
+                });
+                
+                if (result.ok) {
+                    const isUser = await result.json();
+                    document.location.href = `/logIn`;
+                    return true;
+                } else {
+                    displayError(`Something went wrong (Status: ${result.status})`);
+                    return false
                 }
-            );
-            const isUser = await result.json();
-            if (isUser) {
-                document.location.href = `http://localhost:4000/logIn`;
-                return true;
+            } catch (err) {
+                displayError("Signup request failed");
+                return false;
             }
-            else {
-                const ele = document.createElement('p');
-                ele.innerText = `Something went wrong`;
-                ele.style.color = "red";
-                document.body.appendChild(ele);
-                return false
-            }
+        }
+
+        function displayError(msg) {
+            const ele = document.getElementById('error');
+            ele.innerText = msg;
+            ele.style.display = "flex";
+            setTimeout(() => {
+                ele.style.display = "none";
+            }, 3000);
         }
     </script>
 </body>
-
 </html>

@@ -1,24 +1,16 @@
-import { Router as adminRouters, Router ,type Request,type Response} from "express";
-import { pool } from "../databases/mysql.connecton.ts";
-import { serviceHashPassword } from "../services/hash.services.ts";
+import { Router } from "express";
+import { passport } from "../middleware/localUserAuth.ts";
+import { isAdmin } from "../middleware/adminGuard.ts";
+import { changeUserPassword } from "../controller/admin.controller.ts";
 
-const adminRouter: adminRouters = Router();
+const adminRouter = Router();
 
-adminRouter.patch('/change/password',async(req:Request,res:Response)=>{
-    const connection = await pool.getConnection();
+// Endpoint for admins to change any user's password
+adminRouter.patch(
+    '/change/password', 
+    passport.authenticate('jwt', { session: false }), 
+    isAdmin, 
+    changeUserPassword
+);
 
-    try {
-        const {id} = req.body;
-        const {password} = req.body;
-        const hashPass = serviceHashPassword(password);
-        const q = `update users set passwd = ? where id = ?`;
-        const result = await  connection.query(q,[hashPass,id]);
-        res.status(201).json({message:"password is change"});
-    } catch (error) {
-        console.log(error);
-    }
-})
-
-export{
-    adminRouter
-}
+export { adminRouter };

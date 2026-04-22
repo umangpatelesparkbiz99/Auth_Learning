@@ -4,36 +4,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Login</title>
 </head>
 
 <body>
     <h1>Login Page</h1>
-    <form onsubmit="varifyCaptcha(event)" method="post" action="/signIn/user">
+    <form onsubmit="verifyCaptcha(event)" method="post" action="/signIn/user">
         <label for="email">email :</label><br>
-        <input type="text" name="emails" id="email" /><br><br>
+        <input type="email" name="emails" id="email" required /><br><br>
 
         <label for="passwd">password :</label> <br>
-        <input type="password" name="passwd" id="passwd" /><br><br>
+        <input type="password" name="passwd" id="passwd" required /><br><br>
 
-        <spna id="captchas"><%- data1.data %> </spna>
+        <span id="captchas"><%- data1.data %> </span>
         <button type="button" onclick="changeNewCaptcha()"
             style="height: 20px;margin-top: 25px;margin-left: 15px;">&#8635;</button>
         <br>
-        <label for="cpatcha"> Captcha </label>
+        <label for="captcha"> Captcha </label>
         <br>
-        <input type="text" name="captchas" id="cpatcha" />
-        <sub id="captchaError" style="display: none ;color: red;"> captcha is not match</sub>
+        <input type="text" name="captchas" id="captcha" required />
+        <sub id="captchaError" style="display: none ;color: red;"> captcha does not match</sub>
         <br><br>
 
-        <input type="checkbox" name="remember" id="rememberMe">
+        <input type="checkbox" name="remember" id="rememberMe" value="on">
         <label for="rememberMe"> Remember Me</label> <br>
 
-        <input type="submit">
+        <input type="submit" value="Login">
     </form>
-    <P id="error" style="display: none; color: red"> user is not exists</P>
-
-
+    <p id="error" style="display: none; color: red"> user does not exist</p>
 
     <span>
         <p>If you are new Please first <a href="/">Sign Up </a></p>
@@ -42,52 +40,51 @@
         <p>Forget <a href="/forget/password">password </a></p>
     </span>
 
-
     <script>
         let captchaString = `<%= data1.text %>`;
 
         async function changeNewCaptcha() {
-            const data1 = await fetch(`/getCaptcha`);
-            const data = await data1.json();
+            try {
+                const data1 = await fetch(`/getCaptcha`);
+                const data = await data1.json();
 
-            const captcha = document.getElementById('captchas');
-
-            captcha.innerHTML = `${data.data}`;
-            captchaString = `${data.text}`;
+                const captcha = document.getElementById('captchas');
+                captcha.innerHTML = `${data.data}`;
+                captchaString = `${data.text}`;
+            } catch (err) {
+                console.error("Captcha refresh failed", err);
+            }
         }
 
-        async function varifyCaptcha(e) {
-            // e.preventDefault();
-            const captcha = document.getElementById("cpatcha").value;
+        async function verifyCaptcha(e) {
+            e.preventDefault();
+            const captchaInput = document.getElementById("captcha").value;
 
-            const passwd = document.getElementById('passwd').value;
-            const email = document.getElementById('email').value;
+            const passwdInput = document.getElementById('passwd').value;
+            const emailInput = document.getElementById('email').value;
             const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
 
-            if (!regexEmail.test(email)) {
-                const ele = document.getElementById('error');
-                ele.innerText = "Please enter a valid email";
-                ele.style.display = "flex";
-                setTimeout(() => {
-                    ele.style.display = "none";
-                }, 2000)
+            if (!regexEmail.test(emailInput)) {
+                displayError("Please enter a valid email");
                 return false;
             }
-            if (!passwordRegex.test(passwd)) {
-                const ele = document.getElementById('error');
-                ele.innerText = "Password must be at least 8 characters long and contain at least one letter and one number";
-                ele.style.display = "flex";
-                setTimeout(() => {
-                    ele.style.display = "none";
-                }, 2000)
+            if (!passwordRegex.test(passwdInput)) {
+                displayError("Password must be at least 8 characters long and contain at least one letter and one number");
                 return false;
             }
-            if (email) {
-                const data = {
-                    email: email
-                }
 
+            if (captchaString !== captchaInput) {
+                document.getElementById('captchaError').style.display = "flex";
+                setTimeout(() => {
+                    document.getElementById('captchaError').style.display = "none";
+                }, 2000);
+                await changeNewCaptcha();
+                return false;
+            }
+
+            try {
+                const data = { email: emailInput };
                 const result = await fetch('/api/isUser', {
                     method: "POST",
                     headers: {
@@ -97,55 +94,27 @@
                 });
                 const isExists = await result.json();
 
-                if (isExists && isExists.messge !== 'Good to go') {
-                    const ele = document.getElementById('error');
-                    ele.style.display = "flex";
+                if (!isExists || isExists.messge !== 'Good to go') {
+                    displayError("User does not exist");
                     return false;
                 }
-            }
 
-            if (captchaString !== captcha) {
-                const error = document.getElementById('captchaError');
-                error.style.display = "flex";
-                setTimeout(() => {
-                    error.style.display = "none";
-                }, 2000);
-                return changeNewCaptcha();
+                // Submits form properly after async finishes
+                e.target.submit();
+            } catch (err) {
+                displayError("Network error occurred");
+                return false;
             }
-            return true;
         }
-        // async function getVerification() {
 
-        //     const data = {
-        //         email: email,
-        //         passwd: passwd
-        //     }
-
-        //     const result = await fetch(`/signIn/user`,
-        //         {
-        //             method: `POST`,
-        //             headers: {
-        //                 "content-type": "application/json"
-        //             },
-        //             body: JSON.stringify(data)
-        //         }
-        //     );
-        //     if(result.status === 401){
-        //          const ele = document.getElementById('error');
-        //          ele.innerText = "email or password may wrong"
-        //         ele.style.display = "flex";
-        //         return false;
-        //     }
-        //     const rememberMe = document.getElementById("rememberMe").checked; // True ,False
-
-
-        //     document.location.href = `http://localhost:4000/user/dashboard`;
-        //     return true;
-
-        // }
-
-
+        function displayError(msg) {
+            const ele = document.getElementById('error');
+            ele.innerText = msg;
+            ele.style.display = "flex";
+            setTimeout(() => {
+                ele.style.display = "none";
+            }, 3000);
+        }
     </script>
 </body>
-
 </html>
