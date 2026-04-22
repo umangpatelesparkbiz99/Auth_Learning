@@ -11,7 +11,7 @@
     <h1>Login Page</h1>
     <form onsubmit="varifyCaptcha(event)" method="post" action="/signIn/user">
         <label for="email">email :</label><br>
-        <input type="email" name="emails" id="email" /><br><br>
+        <input type="text" name="emails" id="email" /><br><br>
 
         <label for="passwd">password :</label> <br>
         <input type="password" name="passwd" id="passwd" /><br><br>
@@ -61,7 +61,27 @@
 
             const passwd = document.getElementById('passwd').value;
             const email = document.getElementById('email').value;
+            const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/
 
+            if (!regexEmail.test(email)) {
+                const ele = document.getElementById('error');
+                ele.innerText = "Please enter a valid email";
+                ele.style.display = "flex";
+                setTimeout(() => {
+                    ele.style.display = "none";
+                }, 2000)
+                return false;
+            }
+            // if (!passwordRegex.test(password)) {
+            //     const ele = document.getElementById('error');
+            //     ele.innerText = "Password must be at least 8 characters long and contain at least one letter and one number";
+            //     ele.style.display = "flex";
+            //     setTimeout(() => {
+            //         ele.style.display = "none";
+            //     }, 2000)
+            //     return false;
+            // }
             if (email) {
                 const data = {
                     email: email
