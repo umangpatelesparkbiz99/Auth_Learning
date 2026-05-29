@@ -1,6 +1,7 @@
 import passport from "passport";
 import googleAuth from "passport-google-oauth20";
-
+import dot from 'dotenv';
+dot.config();
 const GoogleStrategy = googleAuth.Strategy;
 
 

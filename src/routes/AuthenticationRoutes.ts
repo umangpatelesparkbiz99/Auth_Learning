@@ -13,6 +13,8 @@ import {
 } from "../controller/auth.controller.ts";
 import { passport } from "../middleware/localUserAuth.ts";
 const authRouter: authenticationRoute = Router();
+import dot from 'dotenv';
+dot.config();
 
 authRouter.get("/", signUpPage);
 authRouter.get("/logIn", signIn);

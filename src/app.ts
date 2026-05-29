@@ -10,6 +10,8 @@ import passport from "passport";
 import { oAuthRouter } from "./routes/googleLoginRoutes.ts";
 import { adminRouter } from "./routes/adminRoutes.ts";
 const app = express();
+import dot from 'dotenv';
+dot.config();
 
 
 app.set("view engine", "ejs");

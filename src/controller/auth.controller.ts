@@ -9,6 +9,8 @@ import {
 import { generateToken } from "../services/jwt.service.ts";
 import { jwtDecode } from "jwt-decode";
 import type { JwtPayload } from "jsonwebtoken";
+import dot from 'dotenv';
+dot.config();
 
 const signUpPage = (req: Request, res: Response) => {
   const data1 = generateNewCaptcha();

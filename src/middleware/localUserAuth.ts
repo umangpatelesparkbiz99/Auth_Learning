@@ -4,6 +4,8 @@ import { pool } from "../databases/mysql.connecton.ts";
 import type { RowDataPacket } from "mysql2/promise";
 import { serviceComparePassword } from "../services/hash.services.ts";
 const LocalStrategy = LocalStrategyes.Strategy;
+import dot from 'dotenv';
+dot.config();
 passport.use(
   new LocalStrategy(
     { usernameField: "email", passwordField: "passwd" },
